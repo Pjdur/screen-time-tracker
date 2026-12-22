@@ -4,133 +4,134 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Screen Time Tracker</title>
-    <style>
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start; /* Locks elements to top so opening table doesn't shift title/timer */
-        min-height: 100vh;
-        margin: 0;
-        padding-top: 60px; /* Clean top offset */
-        box-sizing: border-box;
-        background-color: #f0f0f0;
-      }
-
-      h1 { font-size: 2rem; color: #333; margin-bottom: 5px; }
-
-      #time-display {
-        font-size: 3.5rem;
-        font-weight: bold;
-        color: #2c3e50;
-        margin: 10px 0 20px 0;
-      }
-
-      /* Clean/Minimal Toggle Styling */
-      .toggle-btn {
-        cursor: pointer;
-        padding: 8px 14px;
-        background: #ffffff;
-        color: #444;
-        border: 1px solid #d0d0d0;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        user-select: none;
-        margin-bottom: 15px;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
-      }
-
-      .toggle-btn:hover {
-        background-color: #e8e8e8;
-        border-color: #bbb;
-      }
-
-      .caret {
-        display: inline-block;
-        width: 0;
-        height: 0;
-        border-left: 5px solid transparent;
-        border-right: 5px solid transparent;
-        border-top: 5px solid #555;
-        transition: transform 0.2s ease;
-      }
-
-      .caret.open {
-        transform: rotate(180deg);
-      }
-
-      .history-container {
-        width: 80%;
-        max-width: 400px;
-        background: white;
-        padding: 15px;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      }
-
-      .history-container h2 {
-        font-size: 1.2rem;
-        margin-top: 0;
-        color: #444;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-
-      th, td {
-        padding: 8px;
-        text-align: left;
-        border-bottom: 1px solid #ddd;
-      }
-
-      th { color: #666; font-size: 0.9rem; }
-      td { font-size: 0.95rem; color: #222; }
-    </style>
   </head>
   <body>
-    <h1>Screen Time Tracker</h1>
-    <div id="time-display">Loading...</div>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">ScreenTime</div>
+            <div class="brand-sub" id="today-label">Today</div>
+          </div>
+        </div>
 
-    <div id="toggle" class="toggle-btn">
-      <span id="toggle-text">Show Table</span>
-      <span class="caret"></span>
+        <nav class="nav" aria-label="Sections">
+          <button class="nav-item active" data-view="overview">Overview</button>
+          <button class="nav-item" data-view="statistics">Statistics</button>
+          <button class="nav-item" data-view="history">History</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="ghost-btn" id="theme-toggle" type="button">Toggle Theme</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-btn" id="sidebar-toggle" type="button" aria-label="Toggle sidebar">☰</button>
+            <h1 id="view-title">Overview</h1>
+          </div>
+          <div class="live-pill">
+            <span class="live-dot"></span>
+            <span>Tracking</span>
+          </div>
+        </header>
+
+        <!-- Overview -->
+        <section class="view active" id="view-overview">
+          <div class="hero-card">
+            <div class="eyebrow">Active Session / Today</div>
+            <div id="time-display" class="hero-timer">00:00:00</div>
+            <div class="hero-meta" id="overview-subtitle">Loading stats...</div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi">
+              <span class="kpi-label">This Week (7d)</span>
+              <strong class="kpi-value" id="kpi-week">—</strong>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-label">This Month (30d)</span>
+              <strong class="kpi-value" id="kpi-month">—</strong>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-label">Daily Average (7d)</span>
+              <strong class="kpi-value" id="kpi-avg">—</strong>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-label">Active Streak</span>
+              <strong class="kpi-value" id="kpi-streak">—</strong>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Last 7 Days</h2>
+              <span class="muted" id="overview-range"></span>
+            </div>
+            <div id="overview-chart" class="chart-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="view" id="view-statistics">
+          <div class="toolbar">
+            <div class="segmented" role="tablist">
+              <button class="seg-btn active" data-range="7">Weekly</button>
+              <button class="seg-btn" data-range="30">Monthly</button>
+              <button class="seg-btn" data-range="all">All Time</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid three-col">
+            <article class="card kpi">
+              <span class="kpi-label">Period Total</span>
+              <strong class="kpi-value" id="stat-total">—</strong>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-label">Daily Average</span>
+              <strong class="kpi-value" id="stat-avg">—</strong>
+            </article>
+            <article class="card kpi">
+              <span class="kpi-label">Peak Day</span>
+              <strong class="kpi-value" id="stat-peak">—</strong>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 id="stats-chart-title">Usage Breakdown</h2>
+              <span class="muted" id="stats-tooltip">Hover a bar for details</span>
+            </div>
+            <div id="stats-chart" class="chart-wrap tall"></div>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section class="view" id="view-history">
+          <div class="toolbar">
+            <input id="history-search" class="search-input" type="search" placeholder="Filter by date (YYYY-MM-DD)..." />
+            <button class="primary-btn" id="export-csv" type="button">Export CSV</button>
+          </div>
+
+          <div class="card table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time Used</th>
+                  <th>Share of Peak</th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
     </div>
 
-    <div class="history-container" style="display: none;">
-      <h2>Usage History</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Time Used</th>
-          </tr>
-        </thead>
-        <tbody id="history-body">
-          <!-- Rows inserted by main.ts -->
-        </tbody>
-      </table>
-    </div>
-
-    <script>
-      const btn = document.getElementById("toggle");
-      const btnText = document.getElementById("toggle-text");
-      const tableDiv = document.querySelector(".history-container");
-      const caret = btn.querySelector(".caret");
-
-      btn.addEventListener("click", () => {
-        const isOpen = tableDiv.style.display !== "none";
-        tableDiv.style.display = isOpen ? "none" : "block";
-        caret.classList.toggle("open", !isOpen);
-        btnText.textContent = isOpen ? "Show Table" : "Hide Table";
-      });
-    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
